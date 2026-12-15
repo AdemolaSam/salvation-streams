@@ -1,9 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "salvation-streams",
-  // The ministry's Cloudflare account. Until this holds a real ID, every remote
-  // command fails on purpose, so nothing can land in another account by mistake.
-  "account_id": "REPLACE_WITH_MINISTRY_ACCOUNT_ID",
+  // The ministry's Cloudflare account. Wrangler refuses to work with any other.
+  "account_id": "7739ead9ce6711a852d27173545c73a1",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
