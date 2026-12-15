@@ -1,6 +1,6 @@
 import Section from '../components/Section'
 import Reveal from '../components/Reveal'
-import SmartImage from '../components/SmartImage'
+import SitePhoto from '../components/SitePhoto'
 import Card from '../components/Card'
 import { about, brand } from '../data/siteContent'
 
@@ -9,8 +9,8 @@ export default function About() {
     <>
       {/* Hero */}
       <section className="relative min-h-[480px] flex items-end overflow-hidden">
-        <SmartImage
-          src={about.heroImage}
+        <SitePhoto
+          slot="about-hero"
           alt="Diverse global congregation gathered together, representing Salvation Streams' worldwide reach"
           className="absolute inset-0 w-full h-full scale-105"
         />
@@ -34,8 +34,8 @@ export default function About() {
       <Section className="bg-surface">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
           <div className="relative h-[420px] md:h-[560px] rounded-card overflow-hidden shadow-lift group">
-            <SmartImage
-              src={about.pastorPortrait}
+            <SitePhoto
+              slot="pastor-portrait"
               alt={`Portrait of ${brand.pastorName}`}
               className="w-full h-full transition-transform duration-700 ease-enter group-hover:scale-105"
             />
@@ -84,8 +84,8 @@ export default function About() {
           {about.leadership.map((leader, i) => (
             <Reveal key={leader.name} delay={i * 90} className="group text-center">
               <div className="w-full aspect-square rounded-card overflow-hidden mb-4 relative">
-                <SmartImage
-                  src={leader.image}
+                <SitePhoto
+                  slot={`leader-${i + 1}`}
                   alt={`Portrait of ${leader.name}, ${leader.role}`}
                   className="w-full h-full transition-transform duration-700 ease-enter group-hover:scale-105"
                 />

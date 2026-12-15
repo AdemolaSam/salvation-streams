@@ -1,18 +1,23 @@
 {
-  "homepage": "https://AdemolaSam.github.io/salvation-streams/",
   "name": "salvation-streams",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:worker": "wrangler dev --port 8787",
     "build": "vite build",
-    "predeploy": "VITE_BASE_PATH=/salvation-streams/ npm run build",
-    "deploy": "gh-pages -d dist",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test",
+    "db:migrate": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "seed": "node scripts/seed/run.mjs --local",
+    "seed:remote": "node scripts/seed/run.mjs --remote",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@material-tailwind/react": "^2.1.10",
+    "jose": "^6.3.1",
     "lucide-react": "^0.436.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -21,9 +26,9 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.20",
-    "gh-pages": "^6.3.0",
     "postcss": "^8.4.41",
     "tailwindcss": "^3.4.10",
-    "vite": "^5.4.1"
+    "vite": "^5.4.1",
+    "wrangler": "^4.173.1"
   }
 }

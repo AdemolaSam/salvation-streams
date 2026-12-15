@@ -1,32 +1,44 @@
-import { useMemo, useState } from 'react'
-import { MapPin, SlidersHorizontal } from 'lucide-react'
+import { useState } from 'react'
+import { SlidersHorizontal } from 'lucide-react'
 import Section from '../components/Section'
 import Reveal from '../components/Reveal'
-import SmartImage from '../components/SmartImage'
-import Card from '../components/Card'
-import Button from '../components/Button'
-import { events, brand } from '../data/siteContent'
+import SitePhoto from '../components/SitePhoto'
+import EventCard from '../components/EventCard'
+import { CardSkeletons, LoadError } from '../components/ContentStatus'
+import { useContent } from '../data/ContentProvider'
+import { splitEvents } from '../lib/dates'
+import { contentTypes } from '../../shared/contentTypes'
 
-const activityTypes = ['All Types', 'Medical', 'Crusade', 'Relief']
-const countries = ['All Countries', ...new Set(events.map((e) => e.location.split(', ')[1]))]
+const activityTypes = ['All Types', ...contentTypes.events.fields.find((f) => f.name === 'type').options]
+
+function EventGrid({ events, past }) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {events.map((e, i) => (
+        <Reveal key={e.id} delay={(i % 3) * 90} className="h-full">
+          <EventCard event={e} past={past} />
+        </Reveal>
+      ))}
+    </div>
+  )
+}
 
 export default function Events() {
+  const { status, events } = useContent()
   const [country, setCountry] = useState('All Countries')
   const [type, setType] = useState('All Types')
 
-  const filtered = useMemo(() => {
-    return events.filter((e) => {
-      const matchCountry = country === 'All Countries' || e.location.endsWith(country)
-      const matchType = type === 'All Types' || e.type === type
-      return matchCountry && matchType
-    })
-  }, [country, type])
+  const countries = ['All Countries', ...new Set(events.map((e) => e.country))]
+  const filtered = events.filter(
+    (e) => (country === 'All Countries' || e.country === country) && (type === 'All Types' || e.type === type),
+  )
+  const { upcoming, past } = splitEvents(filtered)
 
   return (
     <>
       <section className="relative min-h-[420px] flex items-center overflow-hidden">
-        <SmartImage
-          src={events[1].image}
+        <SitePhoto
+          slot="events-header"
           alt="Large outdoor crusade gathering at dusk"
           className="absolute inset-0 w-full h-full scale-105"
         />
@@ -74,7 +86,7 @@ export default function Events() {
           </div>
           <div className="flex items-center gap-2 text-primary font-heading font-semibold text-sm ml-auto">
             <SlidersHorizontal size={16} />
-            {filtered.length} event{filtered.length !== 1 ? 's' : ''} found
+            {status === 'ready' && `${filtered.length} event${filtered.length !== 1 ? 's' : ''} found`}
           </div>
         </div>
       </div>
@@ -84,43 +96,24 @@ export default function Events() {
         <h2 className="text-3xl md:text-5xl font-bold mb-2">Upcoming Events</h2>
         <p className="text-ink-muted text-lg mb-10">Join our mission in the coming months.</p>
 
-        {filtered.length === 0 ? (
-          <p className="text-ink-muted">No events match your filters right now — check back soon.</p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {filtered.map((e, i) => (
-              <Reveal key={e.id} delay={i * 90} className="h-full">
-                <Card className="group overflow-hidden h-full flex flex-col">
-                  <div className="h-48 relative overflow-hidden">
-                    <SmartImage src={e.image} alt={`${e.title} in ${e.location}`} className="w-full h-full transition-transform duration-700 ease-enter group-hover:scale-110" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-navy/50 to-transparent" />
-                    <span className="absolute top-4 left-4 bg-primary text-white text-xs font-heading font-semibold px-2.5 py-1 rounded-full">
-                      {e.type}
-                    </span>
-                    <div className="absolute top-4 right-4 bg-surface-container-high rounded-lg px-3 py-1.5 text-center shadow-sm">
-                      <div className="font-heading font-bold text-primary leading-none">{e.day}</div>
-                      <div className="text-[10px] font-semibold uppercase text-ink-muted">{e.month}</div>
-                    </div>
-                  </div>
-                  <div className="p-6 flex flex-col flex-grow">
-                    <div className="flex items-center gap-1.5 text-ink-muted text-sm mb-2">
-                      <MapPin size={14} /> {e.location}
-                    </div>
-                    <h3 className="font-bold text-lg mb-3">{e.title}</h3>
-                    <p className="text-ink-muted text-sm mb-6 flex-grow">{e.description}</p>
-                    <div className="flex gap-3 mt-auto">
-                      <Button href="#" variant="primary" className="flex-1 px-4 py-2.5 text-sm">RSVP</Button>
-                      <Button href="#" variant="outline" className="flex-1 px-4 py-2.5 text-sm">
-                        Book {brand.pastorName.split(' ').slice(-1)}
-                      </Button>
-                    </div>
-                  </div>
-                </Card>
-              </Reveal>
-            ))}
-          </div>
+        {status === 'loading' && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6"><CardSkeletons count={3} /></div>
         )}
+        {status === 'error' && <LoadError what="events" />}
+        {status === 'ready' && upcoming.length === 0 && (
+          <p className="text-ink-muted">
+            {filtered.length < events.length ? 'No upcoming events match your filters.' : 'No upcoming events right now. Check back soon.'}
+          </p>
+        )}
+        <EventGrid events={upcoming} />
       </Section>
+
+      {past.length > 0 && (
+        <Section className="bg-surface-container">
+          <h2 className="text-3xl md:text-4xl font-bold mb-10">Past Events</h2>
+          <EventGrid events={past} past />
+        </Section>
+      )}
     </>
   )
 }

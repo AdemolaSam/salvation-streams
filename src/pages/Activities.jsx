@@ -1,6 +1,6 @@
 import Section from '../components/Section'
 import Reveal from '../components/Reveal'
-import SmartImage from '../components/SmartImage'
+import SitePhoto from '../components/SitePhoto'
 import Card from '../components/Card'
 import Icon from '../components/Icon'
 import Button from '../components/Button'
@@ -28,7 +28,7 @@ export default function Activities() {
         <Section key={a.id} id={a.id} className={i % 2 === 0 ? 'bg-surface' : 'bg-surface-container'}>
           <div className={`grid grid-cols-1 lg:grid-cols-2 gap-12 items-center ${i % 2 === 1 ? 'lg:[&>*:first-child]:order-2' : ''}`}>
             <div className="relative h-[320px] md:h-[420px] rounded-card overflow-hidden shadow-lift group">
-              <SmartImage src={a.image} alt={a.title} className="w-full h-full transition-transform duration-700 ease-enter group-hover:scale-105" />
+              <SitePhoto slot={`activity-${a.id}`} alt={a.title} className="w-full h-full transition-transform duration-700 ease-enter group-hover:scale-105" />
             </div>
             <div>
               <div className="w-14 h-14 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-6">

@@ -1,27 +1,37 @@
 import { ArrowRight, Play, Lock, Star } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import Section from '../components/Section'
 import Reveal from '../components/Reveal'
 import SmartImage from '../components/SmartImage'
+import SitePhoto from '../components/SitePhoto'
+import MediaLink from '../components/MediaLink'
+import { CardSkeletons } from '../components/ContentStatus'
 import Icon from '../components/Icon'
 import AnimatedCounter from '../components/AnimatedCounter'
 import Card from '../components/Card'
 import Button from '../components/Button'
 import {
-  hero, impactCounters, impactCountersUpdated, activities, about,
-  events, testimonies, sermons, givingFunds, brand,
+  hero, impactCounters, impactCountersUpdated, activities, about, givingFunds, brand,
 } from '../data/siteContent'
+import { useContent } from '../data/ContentProvider'
+import { dayOf, monthOf, splitEvents } from '../lib/dates'
 
 const marqueeItems = ['Medical Outreach', 'Crusade Rallies', 'Relief Distribution', 'Discipleship', 'Global Missions']
 
 export default function Home() {
+  const { status, events, testimonies, sermons } = useContent()
+  const loading = status === 'loading'
   const featuredSermon = sermons.find((s) => s.featured) || sermons[0]
+  const { upcoming, past } = splitEvents(events)
+  const hasUpcoming = loading || upcoming.length > 0
+  const shownEvents = (upcoming.length > 0 ? upcoming : past).slice(0, 3)
 
   return (
     <>
       {/* 1. Hero */}
       <section className="relative min-h-[680px] flex items-end overflow-hidden">
-        <SmartImage
-          src={hero.image}
+        <SitePhoto
+          slot="home-hero"
           alt="Crowd gathered at a Salvation Streams outreach crusade"
           className="absolute inset-0 w-full h-full scale-105"
         />
@@ -135,8 +145,8 @@ export default function Home() {
       <Section className="bg-surface-container">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="relative h-[420px] md:h-[500px] rounded-card overflow-hidden shadow-lift">
-            <SmartImage
-              src={about.pastorPortrait}
+            <SitePhoto
+              slot="pastor-portrait"
               alt={`Portrait of ${brand.pastorName}`}
               className="w-full h-full transition-transform duration-700 ease-enter hover:scale-105"
             />
@@ -162,47 +172,53 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* 6. Upcoming Events Preview */}
+      {/* 6. Events Preview */}
+      {(loading || shownEvents.length > 0) && (
       <Section className="bg-surface">
         <div className="flex flex-col sm:flex-row justify-between items-end gap-4 mb-10">
           <div>
             <span className="eyebrow mb-3">On The Ground</span>
-            <h2 className="text-3xl md:text-5xl font-bold mb-2">Upcoming Events</h2>
-            <p className="text-ink-muted text-lg">Join us in the field or support from home.</p>
+            <h2 className="text-3xl md:text-5xl font-bold mb-2">{hasUpcoming ? 'Upcoming Events' : 'Recent Events'}</h2>
+            <p className="text-ink-muted text-lg">
+              {hasUpcoming ? 'Join us in the field or support from home.' : 'See where we have been serving lately.'}
+            </p>
           </div>
           <Button to="/events" variant="outline" className="px-6 py-2.5 text-sm">See All Events</Button>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {events.map((e, i) => (
+          {loading && <CardSkeletons count={3} />}
+          {shownEvents.map((e, i) => (
             <Reveal key={e.id} delay={i * 90} className="h-full">
               <Card className="group overflow-hidden h-full flex flex-col">
                 <div className="h-48 relative overflow-hidden">
                   <SmartImage
                     src={e.image}
-                    alt={`${e.title} in ${e.location}`}
+                    alt={`${e.title} in ${e.city}, ${e.country}`}
                     className="w-full h-full transition-transform duration-700 ease-enter group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-navy/60 to-transparent" />
                   <div className="absolute top-4 left-4 bg-surface-container-high rounded-lg px-3 py-1.5 text-center shadow-sm">
-                    <div className="font-heading font-bold text-primary leading-none">{e.day}</div>
-                    <div className="text-[10px] font-semibold uppercase text-ink-muted">{e.month}</div>
+                    <div className="font-heading font-bold text-primary leading-none">{dayOf(e.start_date)}</div>
+                    <div className="text-[10px] font-semibold uppercase text-ink-muted">{monthOf(e.start_date)}</div>
                   </div>
                 </div>
                 <div className="p-6 flex flex-col flex-grow">
-                  <p className="text-ink-muted text-sm mb-2">{e.location}</p>
+                  <p className="text-ink-muted text-sm mb-2">{e.city}, {e.country}</p>
                   <h3 className="font-bold text-lg mb-4 flex-grow">{e.title}</h3>
-                  <a href="/events" className="text-primary font-heading font-bold text-sm flex items-center justify-between group/link">
+                  <Link to="/events" className="text-primary font-heading font-bold text-sm flex items-center justify-between group/link">
                     View Details
                     <ArrowRight size={16} className="transition-transform duration-300 ease-move group-hover/link:translate-x-1" />
-                  </a>
+                  </Link>
                 </div>
               </Card>
             </Reveal>
           ))}
         </div>
       </Section>
+      )}
 
       {/* 7. Testimonies */}
+      {(loading || testimonies.length > 0) && (
       <Section className="bg-surface-container">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="eyebrow mb-4">Voices</span>
@@ -210,15 +226,16 @@ export default function Home() {
           <p className="text-ink-muted text-lg mb-8">
             Real lives touched and changed by the power of Christ and compassionate care.
           </p>
-          <Button to="/testimonies" variant="outline" className="px-6 py-2.5 text-sm">Watch More Testimonies</Button>
+          <Button to="/testimonies" variant="outline" className="px-6 py-2.5 text-sm">See More Testimonies</Button>
         </div>
         <div className="flex overflow-x-auto no-scrollbar gap-6 pb-4 snap-x snap-mandatory">
+          {loading && <CardSkeletons count={3} className="min-w-[300px] md:min-w-[380px]" />}
           {testimonies.slice(0, 3).map((t) => (
             <div key={t.id} className="min-w-[300px] md:min-w-[380px] snap-center">
               <Card className="group h-full flex flex-col overflow-hidden">
-              <div className="h-56 relative">
+              <MediaLink href={t.video_url} label={`Watch ${t.name}'s testimony`} className="block h-56 relative">
                 <SmartImage src={t.image} alt={`${t.name}, testimony from ${t.location}`} className="w-full h-full opacity-90 transition-transform duration-700 ease-enter group-hover:scale-105" />
-                <div className="absolute inset-0 bg-navy/40 flex flex-col items-center justify-center gap-2">
+                {t.video_url && <div className="absolute inset-0 bg-navy/40 flex flex-col items-center justify-center gap-2">
                   <div className="relative w-14 h-14 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white">
                     <span className="absolute inset-0 rounded-full bg-primary/60 animate-pulse-ring" aria-hidden="true" />
                     <Play size={26} className="relative" />
@@ -227,8 +244,8 @@ export default function Home() {
                   <span className="bg-black/60 px-3 py-1 rounded text-white text-xs border border-white/20">
                     Captions on
                   </span>
-                </div>
-              </div>
+                </div>}
+              </MediaLink>
               <div className="p-6">
                 <p className="italic text-ink mb-4">&ldquo;{t.quote}&rdquo;</p>
                 <div className="flex items-center gap-3">
@@ -246,8 +263,10 @@ export default function Home() {
           ))}
         </div>
       </Section>
+      )}
 
       {/* 8. Latest Sermon */}
+      {featuredSermon && (
       <section className="relative bg-navy text-white overflow-hidden py-16 md:py-24">
         <div className="absolute inset-0 bg-grid-dark" aria-hidden="true" />
         <div className="absolute -right-20 -top-20 w-96 h-96 bg-primary/30 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
@@ -261,22 +280,27 @@ export default function Home() {
             <p className="text-white/80 text-lg mb-4">{featuredSermon.description}</p>
             <p className="text-white/60 text-sm mb-6">with {featuredSermon.speaker}</p>
             <div className="flex flex-wrap gap-4">
-              <Button href="#" variant="light">
-                <Play size={18} /> Watch Now
-              </Button>
+              {featuredSermon.video_url && (
+                <Button href={featuredSermon.video_url} target="_blank" rel="noreferrer" variant="light">
+                  <Play size={18} /> Watch Now
+                </Button>
+              )}
               <Button href={brand.social.youtube} variant="ghost">Subscribe on YouTube</Button>
             </div>
           </Reveal>
           <Reveal delay={120} className="relative rounded-card overflow-hidden shadow-lift aspect-video border border-white/10 group">
+            <MediaLink href={featuredSermon.video_url} label={`Watch ${featuredSermon.title}`} className="block w-full h-full">
             <SmartImage src={featuredSermon.image} alt={featuredSermon.title} className="w-full h-full transition-transform duration-700 ease-enter group-hover:scale-105" />
-            <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+            {featuredSermon.video_url && <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
               <div className="w-20 h-20 bg-primary rounded-full flex items-center justify-center text-white shadow-glow transition-transform duration-300 ease-enter group-hover:scale-110">
                 <Play size={32} className="ml-1 fill-white" />
               </div>
-            </div>
+            </div>}
+            </MediaLink>
           </Reveal>
         </div>
       </section>
+      )}
 
       {/* 9. Give */}
       <Section className="bg-surface text-center">

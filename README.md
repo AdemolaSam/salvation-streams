@@ -7,17 +7,59 @@ Google Stitch design.
 
 ```bash
 npm install
-npm run dev
+cp .dev.vars.example .dev.vars   # signs you in to /admin on localhost
+npm run build                    # the Worker needs a dist folder to start
+npm run db:migrate               # creates the local database
+npm run seed                     # loads the sample content
 ```
 
-Then open the URL Vite prints (usually http://localhost:5173).
-
-To build for production:
+Then run these in two terminals:
 
 ```bash
-npm run build
-npm run preview   # preview the production build locally
+npm run dev:worker   # API and uploaded images, http://localhost:8787
+npm run dev          # the site, http://localhost:5173 (admin at /admin)
 ```
+
+None of this touches Cloudflare: the local database and images live in `.wrangler/`. Run the tests with `npm test`.
+
+## Editing content (for editors)
+
+Go to `/admin` and sign in with the code sent to your email.
+
+- **Events, Sermons, Testimonies:** add or edit an item, then choose **Publish**, or **Save as draft** to keep it
+  hidden. **Unpublish** hides something without deleting it.
+- **Site photos:** replace any fixed photo on the site, and describe it for blind visitors. **Use original** undoes it.
+- Changes show on the site within about a minute. Events move to "Past Events" by themselves.
+- RSVP and Watch buttons appear only when you fill in the link.
+
+## Hosting (Cloudflare)
+
+One Worker (`worker/`) serves the built site, the content API and uploaded images. Text is in D1, images are in R2.
+
+### Use the right account
+
+This project may belong to a different Cloudflare account from your usual wrangler login. Give it its own:
+
+```bash
+npx wrangler auth create salvation-streams        # sign in to the ministry's account
+npx wrangler auth activate salvation-streams .    # use that login in this folder only
+npx wrangler whoami                               # check before going further
+```
+
+Put the account ID in `wrangler.jsonc`. Wrangler then refuses to deploy anywhere else.
+
+### First deployment
+
+1. In the dashboard, add the domain and enable R2.
+2. `npx wrangler d1 create salvation-streams`, and put the ID it prints in `wrangler.jsonc`.
+3. `npx wrangler r2 bucket create salvation-streams-media`
+4. `npm run db:migrate:remote`, then `npm run seed:remote` for the sample content (optional).
+5. In Zero Trust > Access, create one self-hosted application covering `<domain>/admin*` and `<domain>/api/admin*`.
+   Use one-time PIN login and allow only the editors' email addresses. Put its AUD tag and your team domain in
+   `wrangler.jsonc`. Until both are set, the admin API refuses everyone.
+6. `npm run deploy`, attach the domain to the Worker, then set `workers_dev` to `false` and deploy again.
+
+To add or remove an editor later, change the email list in that Access application.
 
 ## Tech stack (intentionally small)
 
@@ -26,27 +68,14 @@ npm run preview   # preview the production build locally
 - **Tailwind CSS** — styling, using the exact color tokens from the approved design
 - **lucide-react** — icon set (matches the icon style used throughout the Stitch design)
 
-No state management library, no CMS, no backend — this is a static marketing site. Add a backend later only if
-you need dynamic content (e.g. a real events API) or a real payment processor on the Give page.
+- **Cloudflare Workers, D1 and R2** — hosting, editable content and uploaded images
+
+No state management library and no external CMS.
 
 ## Replacing placeholder images
 
-**Every image in the site is a placeholder** generated to be on-brand (navy/sky-blue) and clearly labeled so
-nothing looks broken, but nothing here is a real photo.
-
-All image paths are declared in **one file**: `src/data/siteContent.js`. To swap any image for a real photo:
-
-1. Add your real photo to `src/assets/images/` (any filename you like).
-2. In `src/data/siteContent.js`, find the matching entry (e.g. `hero.image`, `about.pastorPortrait`,
-   `activities[0].image`, etc.) and point it at your new file, e.g.:
-   ```js
-   image: img('hero-crusade-crowd-REAL.jpg')
-   ```
-   — or simply **overwrite the existing placeholder file** with your real photo using the exact same filename,
-   and no code changes are needed at all.
-
-There is no image logic scattered across components — every `<SmartImage>` just renders whatever path
-`siteContent.js` gives it, so content updates never require touching JSX.
+**Every image in the site is a placeholder.** Replace them at `/admin`: fixed photos under **Site photos**, and the rest
+on each event, sermon or testimony. Logos are the exception: they are files in `src/assets/images/`.
 
 ### Image inventory (what to shoot / source)
 
@@ -65,9 +94,8 @@ There is no image logic scattered across components — every `<SmartImage>` jus
 
 ## Editing text content
 
-Like images, all copy (headlines, bios, event details, sermon descriptions, giving fund descriptions, nav
-labels, footer links, social URLs) lives in `src/data/siteContent.js`. Pages just read from this file — you
-should rarely need to edit `.jsx` files just to change wording.
+All other copy (headlines, bios, leadership names, activities, giving funds, nav labels, social URLs) lives in
+`src/data/siteContent.js` and needs a deployment to change.
 
 ## Project structure
 
@@ -75,11 +103,17 @@ should rarely need to edit `.jsx` files just to change wording.
 src/
   assets/images/     placeholder images + logos (replace these)
   components/        shared UI: Header, Footer, Button, Section, SmartImage, Icon, AnimatedCounter
+  admin/             the /admin page, loaded separately from the public site
   data/
-    siteContent.js   ALL site copy + image paths — the single source of truth
+    siteContent.js   fixed copy + default images
+    ContentProvider  loads events, sermons, testimonies and replaced photos
   pages/             one file per route (Home, About, Activities, Events, Testimonies, Sermons, Give, ...)
   App.jsx            route definitions
   main.jsx           app entry point
+shared/              content fields + photo slots, used by both the Worker and the admin page
+worker/              content API, image uploads, sign-in check
+migrations/          database schema
+scripts/seed/        sample content, loaded once
 ```
 
 ## Design decisions carried over from the approved Stitch design
@@ -104,8 +138,7 @@ src/
 - Wire the Give page form to a real payment processor (Stripe, Paystack, Pushpay, etc.) — it currently shows a
   demo alert on submit.
 - Wire the newsletter/subscribe forms (Sermons page) to a real email provider.
-- Replace all placeholder images (see table above).
+- Replace all placeholder images (see table above) and the sample events, sermons and testimonies.
+- Replace the sample leadership names in `siteContent.js`.
 - Replace `Privacy.jsx` / `Terms.jsx` placeholder text with real legal copy.
-- Hook the sermon "Watch Now" buttons up to real video (YouTube embed or hosted video).
-- Consider adding real event data from a backend/CMS instead of the static array in `siteContent.js` once the
-  ministry needs to update events without a code deploy.
+- The "Book" button on events has no destination yet.

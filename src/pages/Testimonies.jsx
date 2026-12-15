@@ -4,9 +4,15 @@ import Section from '../components/Section'
 import Reveal from '../components/Reveal'
 import SmartImage from '../components/SmartImage'
 import Card from '../components/Card'
-import { testimonies, testimonyCategories } from '../data/siteContent'
+import MediaLink from '../components/MediaLink'
+import { CardSkeletons, LoadError } from '../components/ContentStatus'
+import { useContent } from '../data/ContentProvider'
+import { contentTypes } from '../../shared/contentTypes'
+
+const categories = ['All Stories', ...contentTypes.testimonies.fields.find((f) => f.name === 'category').options]
 
 export default function Testimonies() {
+  const { status, testimonies } = useContent()
   const [active, setActive] = useState('All Stories')
 
   const filtered = active === 'All Stories' ? testimonies : testimonies.filter((t) => t.category === active)
@@ -20,7 +26,7 @@ export default function Testimonies() {
           Witness the power of hope and the impact of community through the voices of those we serve.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          {testimonyCategories.map((cat) => (
+          {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setActive(cat)}
@@ -37,13 +43,18 @@ export default function Testimonies() {
       </Section>
 
       <Section className="bg-surface pt-0">
+        {status === 'error' && <LoadError what="testimonies" />}
+        {status === 'ready' && filtered.length === 0 && (
+          <p className="text-ink-muted text-center">No stories here yet. Check back soon.</p>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {status === 'loading' && <CardSkeletons count={3} />}
           {filtered.map((t, i) => (
             <Reveal key={t.id} delay={(i % 3) * 90} className="h-full">
               <Card className="group h-full flex flex-col overflow-hidden">
-                <div className="h-56 relative overflow-hidden">
+                <MediaLink href={t.video_url} label={`Watch ${t.name}'s testimony`} className="block h-56 relative overflow-hidden">
                   <SmartImage src={t.image} alt={`${t.name}, testimony from ${t.location}`} className="w-full h-full transition-transform duration-700 ease-enter group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-navy/40 flex flex-col items-center justify-center gap-2">
+                  {t.video_url && <div className="absolute inset-0 bg-navy/40 flex flex-col items-center justify-center gap-2">
                     <div className="relative w-14 h-14 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white">
                       <span className="absolute inset-0 rounded-full bg-primary/60 animate-pulse-ring" aria-hidden="true" />
                       <Play size={26} className="relative" />
@@ -52,11 +63,11 @@ export default function Testimonies() {
                     <span className="bg-black/60 px-3 py-1 rounded text-white text-xs border border-white/20">
                       Captions on
                     </span>
-                  </div>
+                  </div>}
                   <span className="absolute top-3 left-3 bg-surface-container-high text-primary text-xs font-heading font-semibold px-2.5 py-1 rounded-full">
                     {t.category}
                   </span>
-                </div>
+                </MediaLink>
                 <div className="p-6 flex flex-col flex-grow">
                   <p className="italic text-ink mb-4">&ldquo;{t.quote}&rdquo;</p>
                   <div className="flex items-center gap-3 mt-auto">

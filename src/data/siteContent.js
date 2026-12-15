@@ -1,7 +1,8 @@
 /**
- * SITE CONTENT — single source of truth.
+ * SITE CONTENT — fixed copy and default images.
  *
- * All copy and image references for the whole site live here.
+ * Events, sermons and testimonies are NOT here: editors manage them at /admin.
+ * Editors can also replace the photos below there (see sitePhotos.js).
  * To swap a placeholder image for a real photo:
  *   1. Drop your real image file into: src/assets/images/
  *   2. Update the matching `image:` path below to point to it, e.g.
@@ -148,129 +149,6 @@ export const about = {
   ],
 }
 
-export const events = [
-  {
-    id: 'lagos-medical-camp',
-    title: 'Mega Medical Camp & Outreach',
-    type: 'Medical',
-    date: '2026-11-15',
-    day: '15',
-    month: 'Nov',
-    location: 'Lagos, Nigeria',
-    description:
-      'A three-day medical camp providing free checkups, medication, and minor surgeries to underserved communities. Volunteer medical professionals are welcome.',
-    image: img('event-lagos-medical-camp.jpg'),
-  },
-  {
-    id: 'nairobi-healing-crusade',
-    title: 'East Africa Healing Crusade',
-    type: 'Crusade',
-    date: '2026-09-02',
-    day: '02',
-    month: 'Sep',
-    location: 'Nairobi, Kenya',
-    description:
-      'Join us for four nights of powerful worship, transformative messages, and miracles. Expecting over 50,000 attendees across the region.',
-    image: img('event-nairobi-crusade.jpg'),
-  },
-  {
-    id: 'accra-flood-relief',
-    title: 'Flood Relief & Care Initiative',
-    type: 'Relief',
-    date: '2026-09-28',
-    day: '28',
-    month: 'Sep',
-    location: 'Accra, Ghana',
-    description:
-      'Delivering clean water systems, food supplies, and rebuilding materials to communities affected by recent flooding.',
-    image: img('event-accra-flood-relief.jpg'),
-  },
-]
-
-export const testimonies = [
-  {
-    id: 'mary-o',
-    name: 'Mary O.',
-    location: 'Lagos, Nigeria',
-    category: 'Relief',
-    quote:
-      'The medical team didn\u2019t just treat my physical ailment; they prayed with me and gave me hope when I had none.',
-    image: img('testimony-mary-o.jpg'),
-  },
-  {
-    id: 'david-k',
-    name: 'David K.',
-    location: 'Nairobi, Kenya',
-    category: 'Salvation',
-    quote: 'During the crusade, I felt a weight lift off me. I gave my life to Christ and my family has been restored.',
-    image: img('testimony-david-k.jpg'),
-  },
-  {
-    id: 'sarah-a',
-    name: 'Sarah A.',
-    location: 'Accra, Ghana',
-    category: 'Relief',
-    quote:
-      'When the flood destroyed everything, the relief packages fed my children. Thank you for showing God\u2019s love practically.',
-    image: img('testimony-sarah-a.jpg'),
-  },
-  {
-    id: 'carlos-p',
-    name: 'Carlos',
-    location: 'Lima, Peru',
-    category: 'Education',
-    quote: 'Receiving school supplies and a scholarship changed everything. Now I can dream of becoming a doctor.',
-    image: img('testimony-carlos.jpg'),
-  },
-]
-
-export const testimonyCategories = ['All Stories', 'Healing', 'Relief', 'Salvation', 'Education']
-
-export const sermons = [
-  {
-    id: 'river-of-life',
-    title: 'The River of Life: Flowing Forward',
-    speaker: brand.pastorName,
-    date: '2026-10-15',
-    duration: '45:20',
-    topic: 'Faith',
-    description:
-      'In this opening message of our new series, we explore what it means to carry the living water to the dry places of our world.',
-    image: img('sermon-river-of-life.jpg'),
-    featured: true,
-  },
-  {
-    id: 'faith-in-the-wilderness',
-    title: 'Faith in the Wilderness',
-    speaker: brand.pastorName,
-    date: '2026-10-08',
-    duration: '38:15',
-    topic: 'Faith',
-    description: 'Examining seasons of testing and how they prepare us for the promises ahead.',
-    image: img('sermon-faith-wilderness.jpg'),
-  },
-  {
-    id: 'cost-of-compassion',
-    title: 'The Cost of Compassion',
-    speaker: brand.pastorName,
-    date: '2026-10-01',
-    duration: '42:50',
-    topic: 'Mission',
-    description: 'What does it truly cost to love our neighbors? A look into the practicalities of mission work.',
-    image: img('sermon-cost-of-compassion.jpg'),
-  },
-  {
-    id: 'community-in-crisis',
-    title: 'Community in Crisis',
-    speaker: brand.pastorName,
-    date: '2026-09-24',
-    duration: '35:10',
-    topic: 'Community',
-    description: 'Finding strength in unity when circumstances are difficult.',
-    image: img('sermon-community-crisis.jpg'),
-  },
-]
-
 export const givingFunds = [
   { id: 'medical', icon: 'Stethoscope', label: 'Medical Outreach', description: 'Providing essential healthcare to remote areas.' },
   { id: 'crusade', icon: 'Megaphone', label: 'Crusade Fund', description: 'Supporting global evangelism efforts.' },
@@ -285,3 +163,6 @@ export const givingBreakdown = [
 ]
 
 export const givingHeroImage = img('give-hands-water.jpg')
+
+export const eventsHeaderImage = img('events-header.jpg')
+export const sermonsHeaderImage = img('sermons-header.jpg')

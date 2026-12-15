@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "salvation-streams",
+  // The ministry's Cloudflare account. Until this holds a real ID, every remote
+  // command fails on purpose, so nothing can land in another account by mistake.
+  "account_id": "REPLACE_WITH_MINISTRY_ACCOUNT_ID",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/media/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "salvation-streams",
+      "database_id": "REPLACE_WITH_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "salvation-streams-media" }],
+  "vars": {
+    // From Zero Trust > Access. While either is empty, the admin API refuses everyone.
+    "ACCESS_TEAM_DOMAIN": "", // e.g. "https://your-team.cloudflareaccess.com"
+    "ACCESS_AUD": ""
+  },
+  // Keeps the local sign-in working after a custom domain is added to this file.
+  "dev": { "host": "localhost" },
+  // Once the custom domain is attached, set both of these to false.
+  "workers_dev": true,
+  "preview_urls": false
+}

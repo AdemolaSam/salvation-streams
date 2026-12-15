@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { Lock } from 'lucide-react'
 import Section from '../components/Section'
 import Reveal from '../components/Reveal'
-import SmartImage from '../components/SmartImage'
+import SitePhoto from '../components/SitePhoto'
 import Card from '../components/Card'
 import Icon from '../components/Icon'
 import Button from '../components/Button'
-import { givingFunds, givingBreakdown, givingHeroImage } from '../data/siteContent'
+import { givingFunds, givingBreakdown } from '../data/siteContent'
 
 const amounts = ['$50', '$100', '$250']
 
@@ -34,7 +34,7 @@ export default function Give() {
           </p>
         </div>
         <div className="relative rounded-card overflow-hidden h-56 md:h-64 shadow-lift group">
-          <SmartImage src={givingHeroImage} alt="Hands cupped to receive flowing water, symbolizing giving" className="w-full h-full transition-transform duration-700 ease-enter group-hover:scale-105" />
+          <SitePhoto slot="give" alt="Hands cupped to receive flowing water, symbolizing giving" className="w-full h-full transition-transform duration-700 ease-enter group-hover:scale-105" />
           <div className="absolute inset-0 bg-navy/60 flex items-end p-6">
             <p className="text-white italic text-sm md:text-base">
               &ldquo;Whoever believes in me, as Scripture has said, rivers of living water will flow from within them.&rdquo;

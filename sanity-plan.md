@@ -1,5 +1,7 @@
 # Sanity Integration Plan: Ministry Website
 
+> **Superseded.** The site uses its own admin page on Cloudflare D1 and R2 instead. See `README.md`.
+
 Goal: the client posts blogs, events, and updates from a hosted editor (Sanity Studio). The Vite + React site reads that content from Sanity's API. No GitHub account or rebuild needed for the client.
 
 ## 1. Architecture

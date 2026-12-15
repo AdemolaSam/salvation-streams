@@ -1,28 +1,31 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Play, Search, Youtube, Music2, Headphones, Mail } from 'lucide-react'
 import Section from '../components/Section'
 import Reveal from '../components/Reveal'
 import SmartImage from '../components/SmartImage'
+import SitePhoto from '../components/SitePhoto'
+import MediaLink from '../components/MediaLink'
+import { CardSkeletons, LoadError } from '../components/ContentStatus'
 import Card from '../components/Card'
 import Button from '../components/Button'
-import { sermons, brand } from '../data/siteContent'
+import { brand } from '../data/siteContent'
+import { useContent } from '../data/ContentProvider'
+import { formatDate } from '../lib/dates'
 
 export default function Sermons() {
+  const { status, sermons } = useContent()
   const [query, setQuery] = useState('')
   const featured = sermons.find((s) => s.featured) || sermons[0]
-  const rest = sermons.filter((s) => s.id !== featured.id)
-
-  const filtered = useMemo(() => {
-    if (!query.trim()) return rest
-    const q = query.toLowerCase()
-    return rest.filter((s) => s.title.toLowerCase().includes(q) || s.topic.toLowerCase().includes(q))
-  }, [query, rest])
+  const q = query.trim().toLowerCase()
+  const filtered = sermons.filter(
+    (s) => s !== featured && (s.title.toLowerCase().includes(q) || s.topic.toLowerCase().includes(q)),
+  )
 
   return (
     <>
       <section className="relative min-h-[400px] flex items-end overflow-hidden">
-        <SmartImage
-          src={sermons[0].image}
+        <SitePhoto
+          slot="sermons-header"
           alt="Congregation worshipping during a Salvation Streams service"
           className="absolute inset-0 w-full h-full scale-105"
         />
@@ -52,43 +55,47 @@ export default function Sermons() {
               />
             </div>
 
+            {status === 'error' && <LoadError what="sermons" />}
+            {status === 'ready' && !featured && <p className="text-ink-muted">No sermons yet. Check back soon.</p>}
+
             {/* Featured sermon */}
-            <Reveal className="mb-8">
+            {featured && <Reveal className="mb-8">
               <Card className="group overflow-hidden">
-                <div className="relative aspect-video overflow-hidden">
+                <MediaLink href={featured.video_url} label={`Watch ${featured.title}`} className="block relative aspect-video overflow-hidden">
                   <SmartImage src={featured.image} alt={featured.title} className="w-full h-full transition-transform duration-700 ease-enter group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-navy/40 flex items-center justify-center">
+                  {featured.video_url && <div className="absolute inset-0 bg-navy/40 flex items-center justify-center">
                     <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-white shadow-glow transition-transform duration-300 ease-enter group-hover:scale-110">
                       <Play size={28} className="ml-1 fill-white" />
                     </div>
-                  </div>
+                  </div>}
                   <span className="absolute top-4 left-4 bg-primary text-white text-xs font-heading font-semibold px-3 py-1 rounded-full">
                     Latest Series
                   </span>
-                </div>
+                </MediaLink>
                 <div className="p-6">
                   <h3 className="text-xl md:text-2xl font-bold mb-2">{featured.title}</h3>
                   <p className="text-ink-muted mb-4">{featured.description}</p>
-                  <p className="text-sm text-ink-muted">{featured.speaker} · {new Date(featured.date).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })} · {featured.duration}</p>
+                  <p className="text-sm text-ink-muted">{[featured.speaker, formatDate(featured.date), featured.duration].filter(Boolean).join(' · ')}</p>
                 </div>
               </Card>
-            </Reveal>
+            </Reveal>}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {status === 'loading' && <CardSkeletons count={4} />}
               {filtered.map((s, i) => (
                 <Reveal key={s.id} delay={(i % 2) * 90} className="h-full">
                   <Card className="group overflow-hidden h-full flex flex-col">
-                    <div className="relative aspect-video overflow-hidden">
+                    <MediaLink href={s.video_url} label={`Watch ${s.title}`} className="block relative aspect-video overflow-hidden">
                       <SmartImage src={s.image} alt={s.title} className="w-full h-full transition-transform duration-700 ease-enter group-hover:scale-105" />
-                      <div className="absolute inset-0 bg-navy/40 flex items-center justify-center">
+                      {s.video_url && <div className="absolute inset-0 bg-navy/40 flex items-center justify-center">
                         <div className="w-12 h-12 bg-white/25 backdrop-blur rounded-full flex items-center justify-center text-white transition-transform duration-300 ease-enter group-hover:scale-110">
                           <Play size={20} className="ml-0.5" />
                         </div>
-                      </div>
-                      <span className="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-2 py-0.5 rounded">
+                      </div>}
+                      {s.duration && <span className="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-2 py-0.5 rounded">
                         {s.duration}
-                      </span>
-                    </div>
+                      </span>}
+                    </MediaLink>
                     <div className="p-5 flex flex-col flex-grow">
                       <h4 className="font-bold mb-1.5">{s.title}</h4>
                       <p className="text-ink-muted text-sm mb-3 line-clamp-2">{s.description}</p>
