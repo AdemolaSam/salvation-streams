@@ -4,11 +4,13 @@ import { contentTypes } from '../../shared/contentTypes'
 import { brand } from '../data/siteContent'
 import { api } from './api'
 import ContentSection from './ContentSection'
+import GivingSettings from './GivingSettings'
 import SitePhotos from './SitePhotos'
 
 const sections = [
   ...Object.entries(contentTypes).map(([id, { label }]) => ({ id, label })),
   { id: 'photos', label: 'Site photos' },
+  { id: 'giving', label: 'Giving' },
 ]
 
 export default function AdminApp() {
@@ -39,7 +41,7 @@ export default function AdminApp() {
       <header className="border-b border-white/10 bg-surface-container">
         <div className="max-w-container mx-auto px-4 md:px-10">
           <div className="flex items-center justify-between gap-4 py-4">
-            <img src={brand.logo.horizontal} alt={brand.name} className="h-9 w-auto" />
+            <img src={brand.logo} alt={brand.name} width="617" height="160" className="h-9 w-auto" />
             <div className="flex items-center gap-4 text-sm min-w-0">
               <span className="hidden sm:block truncate text-ink-muted">{email}</span>
               <a href="/" target="_blank" rel="noreferrer" className="shrink-0 hover:text-primary">View site</a>
@@ -66,9 +68,9 @@ export default function AdminApp() {
         </div>
       </header>
       <main className="max-w-container mx-auto px-4 md:px-10 py-8">
-        {section === 'photos' ? (
-          <SitePhotos />
-        ) : (
+        {section === 'photos' && <SitePhotos />}
+        {section === 'giving' && <GivingSettings onDirtyChange={onDirtyChange} />}
+        {Object.hasOwn(contentTypes, section) && (
           <ContentSection key={section} type={section} confirmLeave={confirmLeave} onDirtyChange={onDirtyChange} />
         )}
       </main>

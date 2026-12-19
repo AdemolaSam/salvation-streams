@@ -2,64 +2,8 @@ import { useEffect, useState } from 'react'
 import { contentTypes } from '../../shared/contentTypes'
 import Button from '../components/Button'
 import { api } from './api'
-import { ErrorNotice, inputClass, PhotoPicker } from './ui'
+import { ErrorNotice, Field, PhotoPicker } from './ui'
 import { uploadPhoto } from './uploadPhoto'
-
-function Field({ field, value, error, onChange }) {
-  const id = `field-${field.name}`
-  const noteId = `${id}-note`
-  const note = error || field.help
-  const common = {
-    id,
-    'aria-invalid': Boolean(error),
-    'aria-describedby': note ? noteId : undefined,
-  }
-  const onText = (e) => onChange(e.target.value)
-
-  let control
-  if (field.type === 'boolean') {
-    control = (
-      <label htmlFor={id} className="flex items-center gap-3 font-semibold text-sm">
-        <input {...common} type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5 accent-primary" />
-        {field.label}
-      </label>
-    )
-  } else if (field.type === 'textarea') {
-    control = <textarea {...common} rows={5} maxLength={field.max} value={value ?? ''} onChange={onText} className={inputClass} />
-  } else if (field.type === 'select') {
-    control = (
-      <select {...common} value={value ?? ''} onChange={onText} className={inputClass}>
-        <option value="">Choose…</option>
-        {field.options.map((option) => <option key={option}>{option}</option>)}
-      </select>
-    )
-  } else {
-    control = (
-      <input
-        {...common}
-        type={field.type}
-        maxLength={field.max}
-        placeholder={field.type === 'url' ? 'https://' : undefined}
-        value={value ?? ''}
-        onChange={onText}
-        className={`${inputClass} [color-scheme:dark]`}
-      />
-    )
-  }
-
-  return (
-    <div className={field.type === 'textarea' || field.type === 'boolean' ? 'sm:col-span-2' : ''}>
-      {field.type !== 'boolean' && (
-        <label htmlFor={id} className="block mb-1.5 text-sm font-semibold">
-          {field.label}
-          {!field.required && <span className="font-normal text-ink-muted"> (optional)</span>}
-        </label>
-      )}
-      {control}
-      {note && <p id={noteId} className={`mt-1.5 text-sm ${error ? 'text-secondary' : 'text-ink-muted'}`}>{note}</p>}
-    </div>
-  )
-}
 
 export default function ContentForm({ type, item, onSaved, onCancel, onDirtyChange }) {
   const { fields, singular } = contentTypes[type]
@@ -127,7 +71,7 @@ export default function ContentForm({ type, item, onSaved, onCancel, onDirtyChan
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         {fields.map((field) => (
-          <Field key={field.name} field={field} value={values[field.name]} error={fieldErrors[field.name]} onChange={(value) => set(field.name, value)} />
+          <Field key={field.name} id={`field-${field.name}`} field={field} value={values[field.name]} error={fieldErrors[field.name]} onChange={(value) => set(field.name, value)} />
         ))}
       </div>
 

@@ -17,7 +17,7 @@ export default function Footer() {
 
       <div className="relative max-w-container mx-auto px-4 md:px-10 py-16 grid grid-cols-1 md:grid-cols-4 gap-10">
         <div className="flex flex-col gap-4">
-          <img src={brand.logo.stacked} alt={`${brand.name} logo`} className="h-24 w-auto" />
+          <img src={brand.logo} alt={`${brand.name} Outreach Missions`} width="617" height="160" className="w-full max-w-[240px] h-auto" />
           <p className="text-white/70 text-sm leading-relaxed">
             Reaching the unreached, healing the sick, and bringing hope through the Gospel of Jesus Christ.
           </p>

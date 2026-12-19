@@ -29,10 +29,8 @@ export const brand = {
     youtube: 'https://youtube.com/@EvangelistOwie',
     tiktok: 'https://tiktok.com',
   },
-  logo: {
-    horizontal: img('logo-horizontal.svg'),
-    stacked: img('logo-stacked.svg'),
-  },
+  // Built from scripts/logo/logo.jpg by scripts/logo/build.py, for the site's black background.
+  logo: img('logo.webp'),
 }
 
 export const nav = [
@@ -149,19 +147,7 @@ export const about = {
   ],
 }
 
-export const givingFunds = [
-  { id: 'medical', icon: 'Stethoscope', label: 'Medical Outreach', description: 'Providing essential healthcare to remote areas.' },
-  { id: 'crusade', icon: 'Megaphone', label: 'Crusade Fund', description: 'Supporting global evangelism efforts.' },
-  { id: 'relief', icon: 'HeartHandshake', label: 'Relief Fund', description: 'Disaster response and emergency aid.' },
-  { id: 'general', icon: 'Landmark', label: 'General Ministry', description: 'Where it\u2019s needed most globally.' },
-]
-
-export const givingBreakdown = [
-  { label: '85% Direct Mission Work', description: 'Funding medical supplies, event logistics, and direct relief in communities.', percent: 85 },
-  { label: '10% Operations & Logistics', description: 'Ensuring safe transport, secure distribution, and local partner coordination.', percent: 10 },
-  { label: '5% Administration', description: 'Essential organizational upkeep and transparent financial reporting.', percent: 5 },
-]
-
+// Bank accounts, funds and the spending breakdown are edited at /admin/giving (see shared/giving.js).
 export const givingHeroImage = img('give-hands-water.jpg')
 
 export const eventsHeaderImage = img('events-header.jpg')

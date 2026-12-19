@@ -1,7 +1,7 @@
 import { contentTypes } from '../shared/contentTypes.js'
 import { requireEditor, requireSameOrigin } from './auth.js'
 import {
-  deleteItem, listItems, listPhotos, publicContent, resetPhoto, saveItem, savePhoto,
+  deleteItem, getGiving, listItems, listPhotos, publicContent, resetPhoto, saveGiving, saveItem, savePhoto,
 } from './content.js'
 import { HttpError, json, readJson } from './http.js'
 import { serveImage, uploadImage } from './images.js'
@@ -18,6 +18,11 @@ async function handleAdmin(request, env, path) {
   if (resource === 'me' && route === 'GET list') return json({ email: editor })
   if (resource === 'images' && route === 'POST list') {
     return json({ image_key: await uploadImage(request, env) }, { status: 201 })
+  }
+
+  if (resource === 'giving') {
+    if (route === 'GET list') return json(await getGiving(env))
+    if (route === 'PUT list') return json(await saveGiving(env, await readJson(request), editor))
   }
 
   if (resource === 'photos') {

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
-const empty = { events: [], sermons: [], testimonies: [], photos: {} }
+const empty = { events: [], sermons: [], testimonies: [], photos: {}, giving: null }
 const ContentContext = createContext({ status: 'loading', ...empty })
 
 /** Loads the editor-managed content once per visit. `status` is loading, ready or error. */

@@ -23,7 +23,7 @@ export default function Header() {
     >
       <div className="max-w-container mx-auto px-4 md:px-10 flex items-center justify-between h-16 md:h-20">
         <NavLink to="/" className="flex items-center gap-2 shrink-0" onClick={() => setOpen(false)}>
-          <img src={brand.logo.horizontal} alt={`${brand.name} logo`} className="h-9 md:h-11 w-auto" />
+          <img src={brand.logo} alt={`${brand.name} Outreach Missions`} width="617" height="160" className="h-10 md:h-12 w-auto" />
         </NavLink>
 
         {/* Desktop nav */}

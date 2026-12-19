@@ -29,6 +29,8 @@ Go to `/admin` and sign in with the code sent to your email.
 - **Events, Sermons, Testimonies:** add or edit an item, then choose **Publish**, or **Save as draft** to keep it
   hidden. **Unpublish** hides something without deleting it.
 - **Site photos:** replace any fixed photo on the site, and describe it for blind visitors. **Use original** undoes it.
+- **Giving:** the bank accounts, online giving link, funds and spending breakdown on the Give page. Check account
+  numbers carefully; the page shows who saved last.
 - Changes show on the site within about a minute. Events move to "Past Events" by themselves.
 - RSVP and Watch buttons appear only when you fill in the link.
 
@@ -90,11 +92,11 @@ on each event, sermon or testimony. Logos are the exception: they are files in `
 | Testimonies (x4) | `testimony-*.jpg` | Photos/video stills of the people giving testimony |
 | Sermons (x4) | `sermon-*.jpg` | Video thumbnails / pastor preaching stills |
 | Give page | `give-hands-water.jpg` | Hands, water, or giving-themed image |
-| Logos | `logo-horizontal.svg`, `logo-stacked.svg` | Your final vector logo files |
+| Logo | `logo.webp`, `public/favicon.png` | Built from `scripts/logo/logo.jpg`: run `python3 scripts/logo/build.py` after replacing it |
 
 ## Editing text content
 
-All other copy (headlines, bios, leadership names, activities, giving funds, nav labels, social URLs) lives in
+All other copy (headlines, bios, leadership names, activities, nav labels, social URLs) lives in
 `src/data/siteContent.js` and needs a deployment to change.
 
 ## Project structure
@@ -135,8 +137,7 @@ scripts/seed/        sample content, loaded once
 
 ## Known TODOs before going live
 
-- Wire the Give page form to a real payment processor (Stripe, Paystack, Pushpay, etc.) — it currently shows a
-  demo alert on submit.
+- Add the real bank accounts at `/admin/giving`. Until then the Give page asks donors to email.
 - Wire the newsletter/subscribe forms (Sermons page) to a real email provider.
 - Replace all placeholder images (see table above) and the sample events, sermons and testimonies.
 - Replace the sample leadership names in `siteContent.js`.

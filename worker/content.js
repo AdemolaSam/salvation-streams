@@ -1,4 +1,5 @@
 import { contentTypes, validateContent, IMAGE_KEY } from '../shared/contentTypes.js'
+import { givingDefaults, validateGiving } from '../shared/giving.js'
 import { imageSlots } from '../shared/imageSlots.js'
 import { HttpError } from './http.js'
 import { deleteImage, requireImage } from './images.js'
@@ -18,6 +19,7 @@ export async function publicContent(env) {
       return env.DB.prepare(`SELECT ${columns} FROM ${name} WHERE published = 1 ORDER BY ${orderBy}`)
     }),
     env.DB.prepare('SELECT slot, image_key, alt FROM site_images'),
+    env.DB.prepare("SELECT value FROM settings WHERE key = 'giving'"),
   ])
 
   const content = {}
@@ -25,9 +27,28 @@ export async function publicContent(env) {
     content[name] = results[i].results.map(({ image_key, ...item }) => ({ ...item, image: `/media/${image_key}` }))
   })
   content.photos = Object.fromEntries(
-    results.at(-1).results.map((p) => [p.slot, { src: `/media/${p.image_key}`, alt: p.alt }]),
+    results[names.length].results.map((p) => [p.slot, { src: `/media/${p.image_key}`, alt: p.alt }]),
   )
+  content.giving = parseGiving(results[names.length + 1].results[0])
   return content
+}
+
+const parseGiving = (row) => ({ ...givingDefaults, ...(row && JSON.parse(row.value)) })
+
+/** The Giving section for the admin page, with who last changed it. */
+export async function getGiving(env) {
+  const row = await env.DB.prepare("SELECT * FROM settings WHERE key = 'giving'").first()
+  return { value: parseGiving(row), updated_at: row?.updated_at ?? null, updated_by: row?.updated_by ?? null }
+}
+
+export async function saveGiving(env, input, editor) {
+  const { values, errors } = validateGiving(input)
+  if (Object.keys(errors).length) throw new HttpError(422, 'Please check the form.', errors)
+  await env.DB.prepare(
+    `INSERT INTO settings (key, value, updated_at, updated_by) VALUES ('giving', ?, ?, ?)
+     ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
+  ).bind(JSON.stringify(values), now(), editor).run()
+  return getGiving(env)
 }
 
 export async function listItems(env, type) {

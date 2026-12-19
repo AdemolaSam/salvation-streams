@@ -1,4 +1,4 @@
-import { ArrowRight, Play, Lock, Star } from 'lucide-react'
+import { ArrowRight, Play, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Section from '../components/Section'
 import Reveal from '../components/Reveal'
@@ -11,7 +11,7 @@ import AnimatedCounter from '../components/AnimatedCounter'
 import Card from '../components/Card'
 import Button from '../components/Button'
 import {
-  hero, impactCounters, impactCountersUpdated, activities, about, givingFunds, brand,
+  hero, impactCounters, impactCountersUpdated, activities, about, brand,
 } from '../data/siteContent'
 import { useContent } from '../data/ContentProvider'
 import { dayOf, monthOf, splitEvents } from '../lib/dates'
@@ -19,7 +19,7 @@ import { dayOf, monthOf, splitEvents } from '../lib/dates'
 const marqueeItems = ['Medical Outreach', 'Crusade Rallies', 'Relief Distribution', 'Discipleship', 'Global Missions']
 
 export default function Home() {
-  const { status, events, testimonies, sermons } = useContent()
+  const { status, events, testimonies, sermons, giving } = useContent()
   const loading = status === 'loading'
   const featuredSermon = sermons.find((s) => s.featured) || sermons[0]
   const { upcoming, past } = splitEvents(events)
@@ -309,20 +309,20 @@ export default function Home() {
         <p className="text-ink-muted text-lg max-w-2xl mx-auto mb-10">
           Your generosity is the stream that carries hope, healing, and the Gospel to the ends of the earth.
         </p>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto mb-10">
-          {givingFunds.map((f, i) => (
-            <Reveal key={f.id} delay={i * 80} className="h-full">
-              <Card hoverable className="text-center p-6 h-full">
-                <Icon name={f.icon} size={26} className="text-primary mx-auto mb-2" />
-                <h3 className="font-heading font-bold text-sm">{f.label}</h3>
-              </Card>
-            </Reveal>
-          ))}
-        </div>
+        {/* Editors set the funds at /admin/giving; nothing shows until they have loaded. */}
+        {giving?.funds.length > 0 && (
+          <div className="flex flex-wrap justify-center gap-4 max-w-4xl mx-auto mb-10">
+            {giving.funds.map((f, i) => (
+              <Reveal key={`${i}-${f.label}`} delay={i * 80} className="w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)]">
+                <Card hoverable className="text-center p-6 h-full">
+                  <Icon name={f.icon} size={26} className="text-primary mx-auto mb-2" />
+                  <h3 className="font-heading font-bold text-sm">{f.label}</h3>
+                </Card>
+              </Reveal>
+            ))}
+          </div>
+        )}
         <Button to="/give" variant="primary" className="px-10 py-4 text-lg">Give Now</Button>
-        <p className="mt-4 text-ink-muted text-sm flex items-center justify-center gap-1.5">
-          <Lock size={14} /> Secure, encrypted transactions.
-        </p>
       </Section>
     </>
   )

@@ -44,3 +44,64 @@ export function PhotoPicker({ label, busy, onPick, invalid, describedBy }) {
     </label>
   )
 }
+
+/** One labelled form control, built from a field definition in shared/. */
+export function Field({ id, field, value, error, onChange }) {
+  const noteId = `${id}-note`
+  const note = error || field.help
+  const common = {
+    id,
+    'aria-invalid': Boolean(error),
+    'aria-describedby': note ? noteId : undefined,
+  }
+  const onText = (e) => onChange(e.target.value)
+
+  let control
+  if (field.type === 'boolean') {
+    control = (
+      <label htmlFor={id} className="flex items-center gap-3 font-semibold text-sm">
+        <input {...common} type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5 accent-primary" />
+        {field.label}
+      </label>
+    )
+  } else if (field.type === 'textarea') {
+    control = <textarea {...common} rows={5} maxLength={field.max} value={value ?? ''} onChange={onText} className={inputClass} />
+  } else if (field.type === 'select') {
+    control = (
+      <select {...common} value={value ?? ''} onChange={onText} className={inputClass}>
+        <option value="">Choose…</option>
+        {field.options.map((option) => {
+          const [optionValue, optionLabel] = Array.isArray(option) ? option : [option, option]
+          return <option key={optionValue} value={optionValue}>{optionLabel}</option>
+        })}
+      </select>
+    )
+  } else {
+    control = (
+      <input
+        {...common}
+        type={field.type}
+        maxLength={field.max}
+        min={field.min}
+        max={field.maxValue}
+        placeholder={field.type === 'url' ? 'https://' : undefined}
+        value={value ?? ''}
+        onChange={onText}
+        className={`${inputClass} [color-scheme:dark]`}
+      />
+    )
+  }
+
+  return (
+    <div className={field.type === 'textarea' || field.type === 'boolean' ? 'sm:col-span-2' : ''}>
+      {field.type !== 'boolean' && (
+        <label htmlFor={id} className="block mb-1.5 text-sm font-semibold">
+          {field.label}
+          {!field.required && <span className="font-normal text-ink-muted"> (optional)</span>}
+        </label>
+      )}
+      {control}
+      {note && <p id={noteId} className={`mt-1.5 text-sm ${error ? 'text-secondary' : 'text-ink-muted'}`}>{note}</p>}
+    </div>
+  )
+}
