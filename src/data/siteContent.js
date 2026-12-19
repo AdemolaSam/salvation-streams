@@ -21,7 +21,7 @@ export const brand = {
   tagline: 'Outreach Missions',
   pastorName: 'Evangelist Charles Owie',
   foundedYear: 2010,
-  email: 'contact@salvationstreams.org',
+  email: 'contact@salvationstreams.com',
   address: 'Lagos, Nigeria — with outreach offices supporting missions across Africa, Europe, and North America',
   social: {
     facebook: 'https://facebook.com/EvangelistOwie',
