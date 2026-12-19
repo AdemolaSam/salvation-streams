@@ -1,30 +1,38 @@
 import { useEffect, useState } from 'react'
-import { givingFields, givingLists } from '../../shared/giving'
+import { settings } from '../../shared/settings'
 import Button from '../components/Button'
 import { api } from './api'
 import { ErrorNotice, Field } from './ui'
 
-const fieldId = (path) => `giving-${path.replaceAll('.', '-')}`
-const byName = Object.fromEntries(givingFields.map((f) => [f.name, f]))
+const fieldId = (path) => `setting-${path.replaceAll('.', '-')}`
+const panelClass = 'rounded-card border border-white/10 bg-surface-container p-5 md:p-6'
 
-function ListEditor({ name, items, errors, onChange, intro }) {
-  const { label, singular, max, fields } = givingLists[name]
+function ListEditor({ name, list, intro, items, errors, onChange }) {
+  const { label, singular, max, fields, fixed, total } = list
   const update = (i, field, value) => onChange(items.map((item, j) => (j === i ? { ...item, [field]: value } : item)))
   const remove = (i) => onChange(items.filter((_, j) => j !== i))
+  const sum = total && items.reduce((s, item) => s + (Number(item[total]) || 0), 0)
 
   return (
-    <section className="rounded-card border border-white/10 bg-surface-container p-5 md:p-6">
+    <section className={panelClass}>
       <h2 className="font-body text-lg font-semibold tracking-normal mb-1">{label}</h2>
-      <p className="text-sm text-ink-muted mb-5">{intro}</p>
+      <p className="text-sm text-ink-muted mb-5">
+        {intro}
+        {total && ` Now: ${sum}%.`}
+      </p>
       {errors[name] && <p className="mb-4 text-sm text-secondary" role="alert">{errors[name]}</p>}
       <ol className="space-y-5">
         {items.map((item, i) => (
-          <li key={i} className="rounded-lg border border-white/10 p-4">
+          <li key={item.id ?? i} className="rounded-lg border border-white/10 p-4">
             <div className="flex items-center justify-between gap-4 mb-4">
-              <h3 className="font-body text-sm font-semibold tracking-normal capitalize">{singular} {i + 1}</h3>
-              <button type="button" onClick={() => remove(i)} className="text-sm text-ink-muted underline hover:text-primary">
-                Remove
-              </button>
+              <h3 className="font-body text-sm font-semibold tracking-normal">
+                {fixed ? fixed.find(([id]) => id === item.id)?.[1] : <span className="capitalize">{singular} {i + 1}</span>}
+              </h3>
+              {!fixed && (
+                <button type="button" onClick={() => remove(i)} className="text-sm text-ink-muted underline hover:text-primary">
+                  Remove
+                </button>
+              )}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {fields.map((field) => {
@@ -37,7 +45,7 @@ function ListEditor({ name, items, errors, onChange, intro }) {
           </li>
         ))}
       </ol>
-      {items.length < max && (
+      {!fixed && items.length < max && (
         <Button type="button" variant="outline" className="mt-5 px-4 py-2.5 text-sm" onClick={() => onChange([...items, {}])}>
           Add {singular}
         </Button>
@@ -47,12 +55,15 @@ function ListEditor({ name, items, errors, onChange, intro }) {
 }
 
 function lastSaved({ updated_at, updated_by }) {
-  if (!updated_at) return 'Not saved yet. The Give page shows sample funds and no bank accounts until you save.'
+  if (!updated_at) return 'Not saved yet. The site shows the values below until you save.'
   const when = new Date(updated_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
   return `Last saved by ${updated_by} on ${when}.`
 }
 
-export default function GivingSettings({ onDirtyChange }) {
+/** The admin form for one entry in shared/settings.js, laid out by its `layout`. */
+export default function SettingsForm({ name, onDirtyChange }) {
+  const definition = settings[name]
+  const byName = Object.fromEntries(definition.fields.map((f) => [f.name, f]))
   const [saved, setSaved] = useState(null)
   const [values, setValues] = useState(null)
   const [dirty, setDirty] = useState(false)
@@ -64,12 +75,12 @@ export default function GivingSettings({ onDirtyChange }) {
 
   const load = () => {
     setLoadError(null)
-    api.get('giving').then((data) => {
+    api.get(name).then((data) => {
       setSaved(data)
       setValues(data.value)
     }, setLoadError)
   }
-  useEffect(load, [])
+  useEffect(load, [name])
 
   useEffect(() => {
     onDirtyChange(dirty)
@@ -82,8 +93,8 @@ export default function GivingSettings({ onDirtyChange }) {
     }
   }, [dirty, onDirtyChange])
 
-  const set = (name, value) => {
-    setValues((current) => ({ ...current, [name]: value }))
+  const set = (field, value) => {
+    setValues((current) => ({ ...current, [field]: value }))
     setDirty(true)
     setNotice('')
   }
@@ -93,11 +104,11 @@ export default function GivingSettings({ onDirtyChange }) {
     setError(null)
     setNotice('')
     try {
-      const data = await api.update('giving', values)
+      const data = await api.update(name, values)
       setSaved(data)
       setValues(data.value)
       setDirty(false)
-      setNotice('Saved. The Give page shows the changes within about a minute.')
+      setNotice('Saved. The site shows the changes within about a minute.')
     } catch (e) {
       setError(e)
       const first = Object.keys(e.fields ?? {})[0]
@@ -107,15 +118,10 @@ export default function GivingSettings({ onDirtyChange }) {
     }
   }
 
-  const total = values?.breakdown.reduce((sum, line) => sum + (Number(line.percent) || 0), 0)
-
   return (
     <>
-      <h1 className="text-2xl md:text-3xl font-bold mb-2">Giving</h1>
-      <p className="text-ink-muted mb-6">
-        Everything about money on the Give page. Check account numbers carefully: donors send money to exactly what you
-        enter here.
-      </p>
+      <h1 className="text-2xl md:text-3xl font-bold mb-2">{definition.label}</h1>
+      <p className="text-ink-muted mb-6">{definition.intro}</p>
       {loadError && (
         <div className="space-y-4">
           <ErrorNotice error={loadError} />
@@ -134,44 +140,28 @@ export default function GivingSettings({ onDirtyChange }) {
         >
           <p className="text-sm text-ink-muted">{lastSaved(saved)}</p>
 
-          <ListEditor
-            name="accounts"
-            items={values.accounts}
-            errors={errors}
-            onChange={(items) => set('accounts', items)}
-            intro="Shown on the Give page with a copy button for each account number. With no accounts and no online link, the page asks donors to email you."
-          />
-
-          <section className="rounded-card border border-white/10 bg-surface-container p-5 md:p-6">
-            <h2 className="font-body text-lg font-semibold tracking-normal mb-5">Online giving</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {['online_url', 'online_label'].map((name) => (
-                <Field key={name} id={fieldId(name)} field={byName[name]} value={values[name]} error={errors[name]} onChange={(value) => set(name, value)} />
-              ))}
-            </div>
-          </section>
-
-          <ListEditor
-            name="funds"
-            items={values.funds}
-            errors={errors}
-            onChange={(items) => set('funds', items)}
-            intro="Shown on the Home and Give pages. Donors are asked to put the fund’s name in their transfer description."
-          />
-
-          <ListEditor
-            name="breakdown"
-            items={values.breakdown}
-            errors={errors}
-            onChange={(items) => set('breakdown', items)}
-            intro={`Shown beside the accounts on the Give page. The percentages must add up to 100%. Now: ${total}%.`}
-          />
-
-          <section className="rounded-card border border-white/10 bg-surface-container p-5 md:p-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2">
-              <Field id={fieldId('note')} field={byName.note} value={values.note} error={errors.note} onChange={(value) => set('note', value)} />
-            </div>
-          </section>
+          {definition.layout.map((block, i) =>
+            block.list ? (
+              <ListEditor
+                key={block.list}
+                name={block.list}
+                list={definition.lists[block.list]}
+                intro={block.intro}
+                items={values[block.list]}
+                errors={errors}
+                onChange={(items) => set(block.list, items)}
+              />
+            ) : (
+              <section key={i} className={panelClass}>
+                {block.title && <h2 className="font-body text-lg font-semibold tracking-normal mb-5">{block.title}</h2>}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {block.fields.map((field) => (
+                    <Field key={field} id={fieldId(field)} field={byName[field]} value={values[field]} error={errors[field]} onChange={(value) => set(field, value)} />
+                  ))}
+                </div>
+              </section>
+            ),
+          )}
 
           <div className="space-y-4">
             <ErrorNotice error={error} />

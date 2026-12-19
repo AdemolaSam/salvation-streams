@@ -31,6 +31,7 @@ Go to `/admin` and sign in with the code sent to your email.
 - **Site photos:** replace any fixed photo on the site, and describe it for blind visitors. **Use original** undoes it.
 - **Giving:** the bank accounts, online giving link, funds and spending breakdown on the Give page. Check account
   numbers carefully; the page shows who saved last.
+- **Stats:** the lines under the Home headline, the Home impact counters and each activity's figure.
 - Changes show on the site within about a minute. Events move to "Past Events" by themselves.
 - RSVP and Watch buttons appear only when you fill in the link.
 

@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { contentTypes } from '../../shared/contentTypes'
+import { settings } from '../../shared/settings'
 import { brand } from '../data/siteContent'
 import { api } from './api'
 import ContentSection from './ContentSection'
-import GivingSettings from './GivingSettings'
+import SettingsForm from './SettingsForm'
 import SitePhotos from './SitePhotos'
 
 const sections = [
   ...Object.entries(contentTypes).map(([id, { label }]) => ({ id, label })),
   { id: 'photos', label: 'Site photos' },
-  { id: 'giving', label: 'Giving' },
+  ...Object.entries(settings).map(([id, { label }]) => ({ id, label })),
 ]
 
 export default function AdminApp() {
@@ -69,7 +70,7 @@ export default function AdminApp() {
       </header>
       <main className="max-w-container mx-auto px-4 md:px-10 py-8">
         {section === 'photos' && <SitePhotos />}
-        {section === 'giving' && <GivingSettings onDirtyChange={onDirtyChange} />}
+        {Object.hasOwn(settings, section) && <SettingsForm key={section} name={section} onDirtyChange={onDirtyChange} />}
         {Object.hasOwn(contentTypes, section) && (
           <ContentSection key={section} type={section} confirmLeave={confirmLeave} onDirtyChange={onDirtyChange} />
         )}

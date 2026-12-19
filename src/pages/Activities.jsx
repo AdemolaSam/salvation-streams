@@ -5,8 +5,12 @@ import Card from '../components/Card'
 import Icon from '../components/Icon'
 import Button from '../components/Button'
 import { activities } from '../data/siteContent'
+import { useContent } from '../data/ContentProvider'
 
 export default function Activities() {
+  const { stats } = useContent()
+  const figures = Object.fromEntries((stats?.activities ?? []).map((f) => [f.id, f]))
+
   return (
     <>
       <section className="relative bg-navy text-white py-20 md:py-28 overflow-hidden">
@@ -36,12 +40,14 @@ export default function Activities() {
               </div>
               <h2 className="text-3xl md:text-4xl font-bold mb-4">{a.title}</h2>
               <p className="text-ink-muted text-lg leading-relaxed mb-8">{a.description}</p>
-              <Card className="flex items-center gap-6 p-6 max-w-sm">
-                <div>
-                  <div className="text-3xl font-bold text-primary font-heading">{a.impactValue}</div>
-                  <div className="text-ink-muted text-sm">{a.impactLabel}</div>
-                </div>
-              </Card>
+              {figures[a.id]?.value && (
+                <Card className="flex items-center gap-6 p-6 max-w-sm">
+                  <div>
+                    <div className="text-3xl font-bold text-primary font-heading">{figures[a.id].value}</div>
+                    {figures[a.id].label && <div className="text-ink-muted text-sm">{figures[a.id].label}</div>}
+                  </div>
+                </Card>
+              )}
             </div>
           </div>
         </Section>

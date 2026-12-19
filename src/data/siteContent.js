@@ -48,20 +48,10 @@ export const hero = {
   subheadline:
     'Join Salvation Streams Outreach Missions as we bring medical care, relief, and the message of Christ to communities across Nigeria and beyond.',
   image: img('hero-crusade-crowd.jpg'),
-  stats: [
-    { label: 'Active in 12+ Countries', icon: 'Globe' },
-    { label: '500,000+ Lives Impacted', icon: 'Users' },
-    { label: 'Since 2010', icon: 'Clock' },
-  ],
 }
 
-export const impactCounters = [
-  { value: 500000, suffix: '+', label: 'Souls Saved' },
-  { value: 120, suffix: '+', label: 'Medical Outreaches' },
-  { value: 25000, suffix: '+', label: 'Relief Packages' },
-  { value: 12, suffix: '+', label: 'Nations Reached' },
-]
-export const impactCountersUpdated = 'Updated October 2026 — see our full impact report'
+// The hero's highlight lines, the impact counters and each activity's figure are edited at /admin/stats
+// (see shared/settings.js).
 
 export const activities = [
   {
@@ -72,8 +62,6 @@ export const activities = [
     description:
       'Our volunteer medical professionals travel to remote and underserved regions to provide free consultations, treatments, minor surgeries, and health screenings — restoring health and hope where it is needed most.',
     image: img('activity-medical-outreach.jpg'),
-    impactLabel: 'Patients Treated',
-    impactValue: '50,000+',
   },
   {
     id: 'crusade-rallies',
@@ -83,8 +71,6 @@ export const activities = [
     description:
       'Large-scale open-air crusades bringing the message of salvation to thousands at a time, with powerful worship, teaching, and testimonies of transformed lives.',
     image: img('activity-crusade-rally.jpg'),
-    impactLabel: 'Attendees Reached',
-    impactValue: '2M+',
   },
   {
     id: 'relief-material',
@@ -94,8 +80,6 @@ export const activities = [
     description:
       'We deliver food, clean water, clothing, and essential supplies to communities affected by disaster, conflict, or poverty — meeting practical needs alongside spiritual care.',
     image: img('activity-relief-distribution.jpg'),
-    impactLabel: 'Relief Packages Delivered',
-    impactValue: '25,000+',
   },
   {
     id: 'discipleship',
@@ -105,8 +89,6 @@ export const activities = [
     description:
       'Ongoing discipleship and impartation meetings that train and equip believers in the Word, in character, and in ministry — raising up the next generation of Kingdom workers.',
     image: img('activity-discipleship.jpg'),
-    impactLabel: 'Disciples Trained',
-    impactValue: '8,000+',
   },
 ]
 
@@ -147,7 +129,7 @@ export const about = {
   ],
 }
 
-// Bank accounts, funds and the spending breakdown are edited at /admin/giving (see shared/giving.js).
+// Bank accounts, funds and the spending breakdown are edited at /admin/giving (see shared/settings.js).
 export const givingHeroImage = img('give-hands-water.jpg')
 
 export const eventsHeaderImage = img('events-header.jpg')

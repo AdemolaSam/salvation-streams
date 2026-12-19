@@ -11,7 +11,7 @@ import AnimatedCounter from '../components/AnimatedCounter'
 import Card from '../components/Card'
 import Button from '../components/Button'
 import {
-  hero, impactCounters, impactCountersUpdated, activities, about, brand,
+  hero, activities, about, brand,
 } from '../data/siteContent'
 import { useContent } from '../data/ContentProvider'
 import { dayOf, monthOf, splitEvents } from '../lib/dates'
@@ -19,7 +19,7 @@ import { dayOf, monthOf, splitEvents } from '../lib/dates'
 const marqueeItems = ['Medical Outreach', 'Crusade Rallies', 'Relief Distribution', 'Discipleship', 'Global Missions']
 
 export default function Home() {
-  const { status, events, testimonies, sermons, giving } = useContent()
+  const { status, events, testimonies, sermons, giving, stats } = useContent()
   const loading = status === 'loading'
   const featuredSermon = sermons.find((s) => s.featured) || sermons[0]
   const { upcoming, past } = splitEvents(events)
@@ -65,8 +65,8 @@ export default function Home() {
             className="flex flex-wrap gap-x-10 gap-y-3 border-t border-white/20 pt-6 animate-fade-up"
             style={{ animationDelay: '320ms' }}
           >
-            {hero.stats.map((stat) => (
-              <div key={stat.label} className="flex items-center gap-2 text-white/90 text-sm font-semibold">
+            {stats?.highlights.map((stat, i) => (
+              <div key={i} className="flex items-center gap-2 text-white/90 text-sm font-semibold">
                 <Icon name={stat.icon} size={18} className="text-secondary" />
                 {stat.label}
               </div>
@@ -91,14 +91,15 @@ export default function Home() {
         </div>
       </div>
 
-      {/* 3. Impact Counter Band */}
+      {/* 3. Impact Counter Band (edited at /admin/stats) */}
+      {stats?.counters.length > 0 && (
       <section className="relative bg-navy text-white py-16 overflow-hidden">
         <div className="absolute inset-0 bg-grid-dark" aria-hidden="true" />
         <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[42rem] h-56 bg-primary/25 blur-3xl rounded-full pointer-events-none" aria-hidden="true" />
         <div className="relative max-w-container mx-auto px-4 md:px-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            {impactCounters.map((c, i) => (
-              <Reveal key={c.label} delay={i * 90}>
+            {stats.counters.map((c, i) => (
+              <Reveal key={i} delay={(i % 4) * 90}>
                 <div className="text-3xl md:text-5xl font-bold text-primary font-heading tracking-tight">
                   <AnimatedCounter value={c.value} suffix={c.suffix} />
                 </div>
@@ -106,9 +107,10 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
-          <p className="text-center text-white/40 text-xs mt-8">{impactCountersUpdated}</p>
+          {stats.counters_note && <p className="text-center text-white/40 text-xs mt-8">{stats.counters_note}</p>}
         </div>
       </section>
+      )}
 
       {/* 4. Our Activities */}
       <Section className="bg-surface">
