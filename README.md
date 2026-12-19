@@ -52,7 +52,7 @@ Put the account ID in `wrangler.jsonc`. Wrangler then refuses to deploy anywhere
 
 1. In the dashboard, add the domain and enable R2.
 2. `npx wrangler d1 create salvation-streams`, and put the ID it prints in `wrangler.jsonc`.
-3. `npx wrangler r2 bucket create salvation-streams-media`
+3. `npx wrangler r2 bucket create salvationstreams` (skip if it already exists)
 4. `npm run db:migrate:remote`, then `npm run seed:remote` for the sample content (optional).
 5. In Zero Trust > Access, create one self-hosted application covering `<domain>/admin*` and `<domain>/api/admin*`.
    Use one-time PIN login and allow only the editors' email addresses. Put its AUD tag and your team domain in

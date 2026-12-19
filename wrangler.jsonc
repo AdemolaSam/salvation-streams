@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "salvation-streams",
   // The ministry's Cloudflare account. Wrangler refuses to work with any other.
-  "account_id": "7739ead9ce6711a852d27173545c73a1",
+  "account_id": "5404f44547a3f53b136b5202d3a18e7d",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
@@ -14,19 +14,23 @@
     {
       "binding": "DB",
       "database_name": "salvation-streams",
-      "database_id": "REPLACE_WITH_DATABASE_ID",
+      "database_id": "1585e607-8ac5-499e-b5ec-2658dae571a7",
       "migrations_dir": "migrations"
     }
   ],
-  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "salvation-streams-media" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "salvationstreams" }],
   "vars": {
     // From Zero Trust > Access. While either is empty, the admin API refuses everyone.
-    "ACCESS_TEAM_DOMAIN": "", // e.g. "https://your-team.cloudflareaccess.com"
-    "ACCESS_AUD": ""
+    "ACCESS_TEAM_DOMAIN": "https://divine-wind-2660.cloudflareaccess.com", // e.g. "https://your-team.cloudflareaccess.com"
+    "ACCESS_AUD": "4cc40644bf3a2459ece983836f9b14f0afceec62508cc4c866b5d0db7bfb2dcd"
   },
+  "routes": [
+    { "pattern": "salvationstreams.com", "custom_domain": true },
+    { "pattern": "www.salvationstreams.com", "custom_domain": true }
+  ],
   // Keeps the local sign-in working after a custom domain is added to this file.
   "dev": { "host": "localhost" },
   // Once the custom domain is attached, set both of these to false.
-  "workers_dev": true,
+  "workers_dev": false,
   "preview_urls": false
 }
