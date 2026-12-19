@@ -143,3 +143,5 @@ scripts/seed/        sample content, loaded once
 - Replace the sample leadership names in `siteContent.js`.
 - Replace `Privacy.jsx` / `Terms.jsx` placeholder text with real legal copy.
 - The "Book" button on events has no destination yet.
+
+All for now
